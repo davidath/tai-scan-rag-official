@@ -147,6 +147,8 @@ class FHGGatewayEmbeddingGenerator():
 class FHGGatewayTextGenerator():
     def __init__(self, conf):
         self.model_name = conf['RAG']['text_gen']['model']
+        self.seed = int(conf['Experiment']['seed'])
+        self.temp = float(conf['Experiment']['llm_temp'])
         self.client = OpenAI(
             api_key=os.environ.get('FHG_API_KEY'),
             base_url=os.environ.get('FHG_GATEWAY_BASE_URL')
@@ -156,7 +158,9 @@ class FHGGatewayTextGenerator():
         response = self.client.completions.create(
             model=self.model_name,
             prompt=prompt,
-            max_tokens=32768
+            max_tokens=32768,
+            temperature=self.temp,
+            seed=self.seed
         )
         return response.choices[0].text
 
