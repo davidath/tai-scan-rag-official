@@ -10,6 +10,7 @@ import sys
 import wget
 import os
 import re
+import hashlib
 import pdfplumber
 import pandas as pd
 from ai_act_functions import *
@@ -22,6 +23,8 @@ import pickle
 
 
 AI_ACT_PDF_URL = 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689'
+# pin: an amended Act needs a new hash and re-checked page indexes
+AI_ACT_PDF_SHA256 = 'bba630444b3278e881066774002a1d7824308934f49ccfa203e65be43692f55e'
 AI_ACT_RECITAL_RANGE = list(range(0, 43))
 AI_ACT_ARTICLE_RANGE = list(range(43, 123))
 AI_ACT_ANNEX_RANGE = list(range(123, 144))
@@ -170,6 +173,15 @@ def make_ai_act_annexes(file_name, out='../datasets', prefix='ai_act',
         pickle.dump(annex2sentence, file)
 
 
+def verify_pdf(file_name):
+    with open(file_name, 'rb') as pdf_file:
+        digest = hashlib.sha256(pdf_file.read()).hexdigest()
+    if digest != AI_ACT_PDF_SHA256:
+        raise SystemExit(
+            'ai_act.pdf hash mismatch: expected %s, got %s'
+            % (AI_ACT_PDF_SHA256, digest))
+
+
 def make_ai_act(out='../datasets', prefix='ai_act'):
     file_name = out + '/' + prefix + '/' + 'ai_act.pdf'
     if os.path.isfile(file_name):
@@ -178,6 +190,8 @@ def make_ai_act(out='../datasets', prefix='ai_act'):
         if not os.path.isdir(out + '/' + prefix):
             os.makedirs(out + '/' + prefix)
         wget.download(AI_ACT_PDF_URL, out=file_name)
+
+    verify_pdf(file_name)
 
     make_ai_act_recitals(file_name, validate=True)
     utils.log('Completed the extraction of AI Act recitals')
