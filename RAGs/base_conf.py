@@ -4,6 +4,11 @@ from ai_act_qp_templates import AIActQPTemplates
 import utils
 
 
+def as_data(value):
+    # Drop any delimiter the user wrote, then wrap the text as data.
+    return "[[[" + str(value).replace("[[[", "").replace("]]]", "").strip() + "]]]"
+
+
 class BaseConf(ABC):
     def __init__(self, conf):
         self.conf_path = conf
@@ -33,7 +38,7 @@ class BaseConf(ABC):
         else:
             raise ValueError('Invalid task name!')
 
-        return template.substitute(**data)
+        return template.substitute(**{k: as_data(v) for k, v in data.items()})
 
     def make_query_from_record(self, record, task='risk_classification'):
         if task == 'risk_classification':
@@ -45,7 +50,7 @@ class BaseConf(ABC):
         else:
             raise ValueError('Invalid task name!')
 
-        return template.substitute(**record)
+        return template.substitute(**{k: as_data(v) for k, v in record.items()})
 
     @abstractmethod
     def run(self, query, task=None):
