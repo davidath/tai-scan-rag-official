@@ -6,6 +6,9 @@ from transformers import AutoTokenizer, AutoModel, AutoModelForCausalLM
 from torch.utils.data import DataLoader, TensorDataset
 from openai import OpenAI
 
+# Upper bound on generated tokens; outputs are one word or a short list.
+MAX_OUTPUT_TOKENS = 2048
+
 
 def mean_pooling(model_output, attention_mask):
     # (batch_size, seq_len, hidden_dim)
@@ -123,7 +126,8 @@ class OllamaTextGenerator():
     def generate(self, prompt):
         response = self.model.generate(model=self.model_name,
                                        options={'seed': self.seed,
-                                                'temperature': self.temp},
+                                                'temperature': self.temp,
+                                                'num_predict': MAX_OUTPUT_TOKENS},
                                        prompt=prompt)
         return response.response
 
@@ -158,7 +162,7 @@ class FHGGatewayTextGenerator():
         response = self.client.completions.create(
             model=self.model_name,
             prompt=prompt,
-            max_tokens=32768,
+            max_tokens=MAX_OUTPUT_TOKENS,
             temperature=self.temp,
             seed=self.seed
         )
@@ -193,7 +197,7 @@ class FlinkyTextGenerator():
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[{'role': 'user', 'content': prompt}],
-            max_tokens=32768
+            max_tokens=MAX_OUTPUT_TOKENS
         )
         return response.choices[0].message.content
 
