@@ -72,4 +72,3 @@ class NaiveRAG(BaseRAG):
             relevant_parts.append(dataset[part][kbest_arts[i]])
         self.relevant_parts = relevant_parts
         self.context = ''.join([i+'\n\n' for i in relevant_parts])
-        print(self.context)
